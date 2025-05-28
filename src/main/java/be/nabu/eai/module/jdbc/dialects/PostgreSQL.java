@@ -255,6 +255,9 @@ public class PostgreSQL implements SQLDialect {
 				String[] split = foreignKey.getValue().split(":");
 				if (split.length == 2) {
 					DefinedType resolve = DefinedTypeResolverFactory.getInstance().getResolver().resolve(split[0]);
+					if (resolve == null) {
+						throw new IllegalArgumentException("Could not resolve foreign key document: " + split[0]);
+					}
 					String referencedName = ValueUtils.getValue(CollectionNameProperty.getInstance(), resolve.getProperties());
 					if (referencedName == null) {
 						referencedName = resolve.getName();
