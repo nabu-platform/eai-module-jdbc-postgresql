@@ -265,18 +265,17 @@ public class PostgreSQL implements SQLDialect {
 					builder.append(" references " + EAIRepositoryUtils.uncamelify(referencedName) + "(" + split[1] + ")");
 				}
 			}
-			// if we have a supertype, it has a field by the exact same name which is also a primary key, we set a foreign key
+			// if we have a supertype, it has a field by the exact same name which is also a primary key, we might want to reference it
 			else if (primaryKeyProperty != null && primaryKeyProperty.getValue() != null && primaryKeyProperty.getValue()) {
 				Type superType = type.getSuperType();
 				if (superType instanceof ComplexType) {
 					Element<?> element = ((ComplexType) superType).get(child.getName());
 					if (element != null) {
 						Value<Boolean> superPrimaryKey = element.getProperty(PrimaryKeyProperty.getInstance());
+						// we set a foreign key IF it has a collection name
+						// otherwise you might be using a supertype simply to standardize types
 						String superName = ValueUtils.getValue(CollectionNameProperty.getInstance(), superType.getProperties());
-						if (superName == null) {
-							superName = superType.getName();
-						}
-						if (superPrimaryKey != null && superPrimaryKey.getValue() != null && superPrimaryKey.getValue()) {
+						if (superName != null && superPrimaryKey != null && superPrimaryKey.getValue() != null && superPrimaryKey.getValue()) {
 							builder.append(" references " + EAIRepositoryUtils.uncamelify(superName) + "(" + child.getName() + ")");
 						}
 					}
